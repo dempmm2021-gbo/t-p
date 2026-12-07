@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POLYTECHNIC TAXONOMY· GBO</title>
-  <meta name="description" content="A collection of academic reference links and guideline documents for polytechnic programmes, taxonomy domains, ETAC 2024, MBOT and local click statistics." />
+  <meta name="description" content="A collection of academic reference links and guideline documents for polytechnic programmes, taxonomy domains, ETAC 2024, MBOT and shared click statistics." />
   <meta name="theme-color" content="#081126" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1226,12 +1226,13 @@
        role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
     <div class="bg-white w-full max-w-md rounded-2xl border border-blue-200 shadow-2xl overflow-hidden">
       <div class="bg-gradient-to-r from-[#070f24] via-[#122656] to-[#1e3a8a] text-white px-5 py-4 flex items-center justify-between">
-        <h3 id="resetModalTitle" class="text-base font-extrabold tracking-tight">Reset Click Statistics?</h3>
+        <h3 id="resetModalTitle" class="text-base font-extrabold tracking-tight">Reset Local Counter?</h3>
         <button type="button" id="resetModalCancelTop" class="h-8 w-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3">
         <p class="text-sm text-slate-600 leading-relaxed">
-          All locally recorded click counts in this browser will be erased to zero. This action cannot be undone.
+          This clears the click counter saved in <strong>this browser</strong> and removes any unsent clicks waiting to sync.
+          Shared totals in the Google Sheet are <strong>not</strong> deleted.
         </p>
         <div class="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2">
           <label for="resetPassword" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Password required</label>
@@ -2658,12 +2659,17 @@
         <div class="border-b border-slate-100 pb-5 mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-blue-950 border border-blue-300/80 font-bold text-xs rounded-full mb-2 tracking-wider uppercase">
-              TAB 10 OF 10 • LOCAL ANALYTICS
+              TAB 10 OF 10 • SHARED ANALYTICS
             </span>
             <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Link Click Statistics</h2>
             <p class="text-sm text-slate-500 mt-1" id="statSince">Counted since —</p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
+            <button id="statRefresh" type="button"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-extrabold transition-colors cursor-pointer">
+              <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-reset"></use></svg>
+              Refresh
+            </button>
             <button id="statExport" type="button" disabled
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 disabled:opacity-40 disabled:cursor-not-allowed text-[#142d63] text-xs font-extrabold transition-colors cursor-pointer">
               <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-download"></use></svg>
@@ -2677,8 +2683,16 @@
           </div>
         </div>
 
+        <!-- Sync status banner -->
+        <div class="mb-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex items-start gap-2.5">
+          <span id="statSyncDot" class="mt-1 inline-block h-2.5 w-2.5 rounded-full bg-slate-400 shrink-0"></span>
+          <p id="storageNote" class="text-xs font-semibold text-slate-600 m-0 leading-relaxed">
+            Statistics are stored in this browser.
+          </p>
+        </div>
+
         <!-- Statistics Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <div class="rounded-2xl border border-blue-200 bg-blue-50/60 p-4">
             <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Total Clicks</span>
             <strong id="statTotal" class="block text-2xl md:text-3xl font-extrabold text-[#0d1e42] mt-1 tabular-nums">0</strong>
@@ -2689,6 +2703,11 @@
             <strong id="statUsed" class="block text-2xl md:text-3xl font-extrabold text-sky-950 mt-1 tabular-nums">0 / 14</strong>
             <small class="block text-xs text-slate-500 mt-0.5">Reference resource coverage</small>
           </div>
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Visitors</span>
+            <strong id="statVisitors" class="block text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1 tabular-nums">—</strong>
+            <small id="statVisitorsMeta" class="block text-xs text-slate-500 mt-0.5">Distinct browsers recorded</small>
+          </div>
           <div class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
             <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Most Clicked</span>
             <strong id="statTop" class="block text-sm md:text-base font-extrabold text-indigo-950 mt-1 leading-snug line-clamp-2">No clicks yet</strong>
@@ -2698,16 +2717,12 @@
 
         <!-- Click Ranking List -->
         <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
-          <div class="bg-gradient-to-r from-[#0d1e42] via-[#17336e] to-[#2563eb] text-white px-5 py-3 flex items-center justify-between">
+          <div class="bg-gradient-to-r from-[#0d1e42] via-[#17336e] to-[#2563eb] text-white px-5 py-3 flex items-center justify-between gap-3">
             <span class="text-xs font-extrabold uppercase tracking-wider">Click Ranking by Link</span>
-            <span class="text-[11px] text-blue-100 font-medium">Saved in this browser</span>
+            <span id="statListSource" class="text-[11px] text-blue-100 font-medium text-right">Saved in this browser</span>
           </div>
           <ol id="statList" class="divide-y divide-slate-100 m-0 p-0 list-none" aria-label="Click counts by link"></ol>
         </div>
-
-        <p id="storageNote" class="text-xs text-slate-500 mt-4 leading-relaxed">
-          Statistics are calculated locally in this browser only. Figures are not combined across devices or other visitors.
-        </p>
       </div>
     </section>
 
@@ -2830,6 +2845,18 @@
       var SITE_TITLE = 'POLYTECHNIC TAXONOMY';
       var STORAGE_KEY = 'gbo-click-stats-v1';
 
+      // -----------------------------------------------------------------------
+      // GOOGLE SHEETS SYNC — paste your Apps Script Web app URL below.
+      // Example: 'https://script.google.com/macros/s/AKfycb.../exec'
+      // Leave empty ('') to keep statistics local to each browser.
+      // Full setup steps: see PANDUAN-SETUP.md
+      // -----------------------------------------------------------------------
+      var CLOUD_ENDPOINT = 'https://script.google.com/macros/s/AKfycby1oe_syvpCxmeR6vxe7qJ4D-EFyA4T_mdkMK0SgSP1onKd6mSaSKqIqSCmrJZdwIXY/exec';
+      var VISITOR_KEY = 'gbo-visitor-id-v1';
+      var QUEUE_KEY = 'gbo-click-queue-v1';
+      var QUEUE_MAX = 300;
+      var CLOUD_TIMEOUT = 9000;
+
       // Order of the 10 main tabs, following the index.html style
       var TAB_STEPS = [
         { key: 'pautan', num: 1, title: 'Reference Links' },
@@ -2880,12 +2907,17 @@
         used: document.getElementById('statUsed'),
         top: document.getElementById('statTop'),
         topMeta: document.getElementById('statTopMeta'),
+        visitors: document.getElementById('statVisitors'),
+        visitorsMeta: document.getElementById('statVisitorsMeta'),
         since: document.getElementById('statSince'),
         list: document.getElementById('statList'),
+        listSource: document.getElementById('statListSource'),
         headerTotal: document.getElementById('headerTotalClicks'),
         navBadge: document.getElementById('navStatBadge'),
         exportBtn: document.getElementById('statExport'),
         resetBtn: document.getElementById('statReset'),
+        refreshBtn: document.getElementById('statRefresh'),
+        syncDot: document.getElementById('statSyncDot'),
         storageNote: document.getElementById('storageNote')
       };
 
@@ -2941,8 +2973,19 @@
       }
 
       // -----------------------------------------------------------------------
-      // Local Click Statistics Management
+      // Click statistics: local cache + Google Sheets (shared) sync
       // -----------------------------------------------------------------------
+      var cloud = {
+        enabled: !!CLOUD_ENDPOINT,
+        status: CLOUD_ENDPOINT ? 'idle' : 'off',
+        summary: null,
+        syncedAt: null,
+        refreshing: false
+      };
+      var flushingQueue = false;
+      var jsonpSeq = 0;
+      var lastDisplay = null;
+
       function blankStats() {
         return { version: 1, since: new Date().toISOString(), clicks: {}, last: {} };
       }
@@ -2996,39 +3039,356 @@
         renderStats(stats);
       }
 
+      // --- Visitor identity (one random id per browser) ----------------------
+      function visitorId() {
+        var id = '';
+        try {
+          id = window.localStorage.getItem(VISITOR_KEY) || '';
+        } catch (err) {}
+        if (!id || id.length < 6) {
+          id = 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+          try {
+            window.localStorage.setItem(VISITOR_KEY, id);
+          } catch (err) {}
+        }
+        return id;
+      }
+
+      // --- Offline queue: clicks waiting to reach Google Sheets ---------------
+      function readQueue() {
+        try {
+          var raw = window.localStorage.getItem(QUEUE_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function writeQueue(list) {
+        try {
+          window.localStorage.setItem(QUEUE_KEY, JSON.stringify(list.slice(-QUEUE_MAX)));
+        } catch (err) {}
+      }
+
+      function queueLength() {
+        return readQueue().length;
+      }
+
+      function enqueueClick(id) {
+        if (!cloud.enabled || !id) return;
+        var link = links.find(function (l) { return l.id === id; });
+        var list = readQueue();
+        list.push({
+          uid: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+          id: id,
+          label: link ? link.label : id,
+          url: link ? link.url : '',
+          visitor: visitorId(),
+          ts: new Date().toISOString(),
+          page: (window.location.href || '').split('#')[0],
+          ua: navigator.userAgent
+        });
+        writeQueue(list);
+        flushQueue();
+      }
+
+      // --- Transport ---------------------------------------------------------
+      // Writes use a CORS-free POST (text/plain), so no preflight is needed.
+      // fetch(keepalive) is preferred because it reports transport failures,
+      // which lets the queue retry instead of silently losing clicks.
+      function postCloud(payload, done) {
+        if (!cloud.enabled) {
+          done(false);
+          return;
+        }
+
+        var body = JSON.stringify(payload);
+        var finished = false;
+
+        function finish(ok) {
+          if (finished) return;
+          finished = true;
+          done(ok);
+        }
+
+        if (typeof fetch === 'function') {
+          try {
+            fetch(CLOUD_ENDPOINT, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: body,
+              keepalive: true
+            }).then(function () {
+              finish(true);
+            }).catch(function () {
+              finish(false);
+            });
+            window.setTimeout(function () { finish(false); }, CLOUD_TIMEOUT);
+            return;
+          } catch (err) {}
+        }
+
+        // Very old browser without fetch: best effort.
+        try {
+          if (navigator.sendBeacon) {
+            var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
+            finish(navigator.sendBeacon(CLOUD_ENDPOINT, blob));
+            return;
+          }
+        } catch (err) {}
+
+        finish(false);
+      }
+
+      var inflightUids = {};
+
+      function flushQueue() {
+        if (!cloud.enabled || flushingQueue) return;
+        var queued = readQueue();
+        if (!queued.length) return;
+
+        flushingQueue = true;
+        var batch = queued.slice(0, 25);
+        batch.forEach(function (item) { inflightUids[item.uid] = true; });
+
+        postCloud({ action: 'click', events: batch }, function (sent) {
+          flushingQueue = false;
+          batch.forEach(function (item) { delete inflightUids[item.uid]; });
+
+          if (!sent) {
+            cloud.status = 'error';
+            renderStats(readStats());
+            return;
+          }
+
+          var sentUids = {};
+          batch.forEach(function (item) { sentUids[item.uid] = true; });
+          var remaining = readQueue().filter(function (item) {
+            return !sentUids[item.uid];
+          });
+          writeQueue(remaining);
+
+          cloud.status = 'ready';
+          cloud.syncedAt = new Date();
+          refreshCloudSummary(true);
+
+          if (remaining.length) window.setTimeout(flushQueue, 700);
+        });
+      }
+
+      // Reads use JSONP (a <script> tag), which works from any origin.
+      function getCloudSummary(done) {
+        if (!cloud.enabled) {
+          done(null);
+          return;
+        }
+
+        var name = '__gboSummary' + (++jsonpSeq);
+        var script = document.createElement('script');
+        var timer = null;
+        var closed = false;
+
+        function cleanup() {
+          closed = true;
+          window.clearTimeout(timer);
+          try { delete window[name]; } catch (err) { window[name] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[name] = function (data) {
+          if (closed) return;
+          cleanup();
+          done(data || null);
+        };
+
+        timer = window.setTimeout(function () {
+          if (closed) return;
+          cleanup();
+          done(null);
+        }, CLOUD_TIMEOUT);
+
+        script.async = true;
+        script.onerror = function () {
+          if (closed) return;
+          cleanup();
+          done(null);
+        };
+        script.src = CLOUD_ENDPOINT +
+          (CLOUD_ENDPOINT.indexOf('?') === -1 ? '?' : '&') +
+          'action=summary&callback=' + encodeURIComponent(name) +
+          '&_=' + Date.now();
+        document.head.appendChild(script);
+      }
+
+      function normalizeCloudSummary(data) {
+        var clicks = {};
+        var last = {};
+
+        if (data.clicks && typeof data.clicks === 'object') {
+          Object.keys(data.clicks).forEach(function (k) {
+            var v = Number(data.clicks[k]);
+            if (Number.isFinite(v) && v > 0) clicks[k] = Math.floor(v);
+          });
+        }
+        if (data.last && typeof data.last === 'object') {
+          Object.keys(data.last).forEach(function (k) {
+            if (typeof data.last[k] === 'string') last[k] = data.last[k];
+          });
+        }
+
+        return {
+          total: Number(data.total) || 0,
+          uniqueVisitors: Number(data.uniqueVisitors) || 0,
+          since: typeof data.since === 'string' ? data.since : null,
+          clicks: clicks,
+          last: last,
+          generatedAt: data.generatedAt || null
+        };
+      }
+
+      function refreshCloudSummary(force) {
+        if (!cloud.enabled) {
+          cloud.status = 'off';
+          return;
+        }
+        if (cloud.refreshing) return;
+        if (!force && cloud.syncedAt && (Date.now() - cloud.syncedAt.getTime() < 30000)) return;
+
+        cloud.refreshing = true;
+        cloud.status = 'loading';
+        renderStats(readStats());
+
+        getCloudSummary(function (data) {
+          cloud.refreshing = false;
+          if (data && data.ok) {
+            cloud.summary = normalizeCloudSummary(data);
+            cloud.status = 'ready';
+            cloud.syncedAt = new Date();
+          } else {
+            cloud.status = 'error';
+          }
+          renderStats(readStats());
+        });
+      }
+
       function recordClick(id) {
         if (!id) return;
         var stats = readStats();
         stats.clicks[id] = (Number(stats.clicks[id]) || 0) + 1;
         stats.last[id] = new Date().toISOString();
         writeStats(stats);
+        enqueueClick(id);
+      }
+
+      // --- Display -----------------------------------------------------------
+      // Shared (Google Sheets) numbers win; the local cache is a safety net so
+      // a count never appears to move backwards for the current browser.
+      function computeDisplay(stats) {
+        var shared = cloud.summary;
+        var counts = {};
+        var lastSeen = {};
+        var total = 0;
+        var used = 0;
+
+        links.forEach(function (link) {
+          var local = Number(stats.clicks[link.id]) || 0;
+          var remote = shared ? (Number(shared.clicks[link.id]) || 0) : 0;
+          var value = shared ? Math.max(remote, local) : local;
+
+          counts[link.id] = value;
+          total += value;
+          if (value > 0) used += 1;
+
+          var localLast = stats.last[link.id] || '';
+          var remoteLast = shared && shared.last ? (shared.last[link.id] || '') : '';
+          if (localLast && remoteLast) {
+            lastSeen[link.id] = new Date(remoteLast) > new Date(localLast) ? remoteLast : localLast;
+          } else {
+            lastSeen[link.id] = remoteLast || localLast;
+          }
+        });
+
+        var since = stats.since;
+        if (shared && shared.since) {
+          var sharedSince = new Date(shared.since);
+          if (!Number.isNaN(sharedSince.getTime())) since = shared.since;
+        }
+
+        return {
+          shared: !!shared,
+          total: total,
+          used: used,
+          counts: counts,
+          last: lastSeen,
+          since: since,
+          visitors: shared ? (Number(shared.uniqueVisitors) || 0) : 0
+        };
+      }
+
+      function describeSync(view) {
+        if (!cloud.enabled) {
+          return {
+            text: 'Cloud sync is not configured, so counts stay in this browser and each PC shows its own numbers.',
+            textClass: 'text-slate-600',
+            dotClass: 'bg-slate-400'
+          };
+        }
+        if (cloud.status === 'error') {
+          return {
+            text: 'Google Sheets could not be reached. Showing this browser\u2019s counts; new clicks are queued and retried automatically.',
+            textClass: 'text-rose-700',
+            dotClass: 'bg-rose-500'
+          };
+        }
+        if (cloud.status === 'loading' || cloud.status === 'idle') {
+          return {
+            text: 'Contacting Google Sheets\u2026',
+            textClass: 'text-amber-700',
+            dotClass: 'bg-amber-500'
+          };
+        }
+
+        var pending = queueLength();
+        return {
+          text: 'Synced with Google Sheets \u00b7 ' + formatNumber(view.visitors) +
+            ' visitors \u00b7 updated ' + formatDateTime(cloud.syncedAt) +
+            (pending ? ' \u00b7 ' + formatNumber(pending) + ' click(s) waiting to send' : '') + '.',
+          textClass: 'text-emerald-800',
+          dotClass: 'bg-emerald-500'
+        };
       }
 
       function renderStats(stats) {
-        var total = 0;
-        var used = 0;
-        var max = 1;
+        var view = computeDisplay(stats);
+        lastDisplay = view;
 
+        var max = 1;
         links.forEach(function (link) {
-          var count = Number(stats.clicks[link.id]) || 0;
-          total += count;
-          if (count > 0) used += 1;
-          max = Math.max(max, count);
+          max = Math.max(max, view.counts[link.id] || 0);
         });
 
         var sorted = links.slice().sort(function (a, b) {
-          return (Number(stats.clicks[b.id]) || 0) - (Number(stats.clicks[a.id]) || 0) || a.index - b.index;
+          return (view.counts[b.id] || 0) - (view.counts[a.id] || 0) || a.index - b.index;
         });
         var top = sorted[0];
-        var topCount = top ? Number(stats.clicks[top.id]) || 0 : 0;
+        var topCount = top ? (view.counts[top.id] || 0) : 0;
 
-        statEls.total.textContent = formatNumber(total);
-        statEls.used.textContent = formatNumber(used) + ' / ' + formatNumber(links.length);
-        statEls.headerTotal.textContent = formatNumber(total);
-        statEls.navBadge.textContent = formatNumber(total);
-        statEls.since.textContent = 'Counted since ' + formatDateTime(stats.since);
-        statEls.exportBtn.disabled = total === 0;
-        statEls.resetBtn.disabled = total === 0;
+        statEls.total.textContent = formatNumber(view.total);
+        statEls.used.textContent = formatNumber(view.used) + ' / ' + formatNumber(links.length);
+        statEls.headerTotal.textContent = formatNumber(view.total);
+        statEls.navBadge.textContent = formatNumber(view.total);
+
+        statEls.visitors.textContent = view.shared ? formatNumber(view.visitors) : '\u2014';
+        statEls.visitorsMeta.textContent = view.shared
+          ? 'Distinct browsers recorded'
+          : 'Needs Google Sheets sync';
+
+        statEls.since.textContent = (view.shared ? 'Shared data since ' : 'Counted since ') + formatDateTime(view.since);
+        statEls.exportBtn.disabled = view.total === 0;
+        statEls.resetBtn.disabled = view.total === 0;
+        statEls.listSource.textContent = view.shared ? 'Synced via Google Sheets' : 'Saved in this browser';
 
         if (topCount > 0 && top) {
           statEls.top.textContent = top.label;
@@ -3039,8 +3399,8 @@
         }
 
         statEls.list.innerHTML = sorted.map(function (link, idx) {
-          var count = Number(stats.clicks[link.id]) || 0;
-          var last = stats.last[link.id];
+          var count = view.counts[link.id] || 0;
+          var last = view.last[link.id];
           var width = count > 0 ? Math.max(4, Math.round((count / max) * 100)) : 0;
           var lastText = last ? 'Last: ' + formatDateTime(last) : 'Not clicked yet';
 
@@ -3063,24 +3423,31 @@
           '</li>';
         }).join('');
 
+        var sync = describeSync(view);
         statEls.storageNote.textContent = storageAvailable
-          ? 'Statistics are calculated locally in this browser only. Figures are not combined across devices or other visitors.'
+          ? sync.text
           : 'Browser storage is unavailable. These counts only persist until the page is reloaded.';
+        statEls.storageNote.className = 'text-xs font-semibold m-0 leading-relaxed ' + sync.textClass;
+        if (statEls.syncDot) {
+          statEls.syncDot.className = 'mt-1 inline-block h-2.5 w-2.5 rounded-full shrink-0 ' + sync.dotClass;
+        }
       }
 
       // CSV Export & Reset Modal
       statEls.exportBtn.addEventListener('click', function () {
-        var stats = readStats();
-        var rows = [['Link', 'URL', 'Clicks', 'Last Click']];
+        var view = lastDisplay || computeDisplay(readStats());
+        var rows = [['Link', 'URL', 'Clicks', 'Last Click', 'Source']];
         var sorted = links.slice().sort(function (a, b) {
-          return (Number(stats.clicks[b.id]) || 0) - (Number(stats.clicks[a.id]) || 0) || a.index - b.index;
+          return (view.counts[b.id] || 0) - (view.counts[a.id] || 0) || a.index - b.index;
         });
+        var sourceLabel = view.shared ? 'Google Sheets (shared)' : 'This browser only';
         sorted.forEach(function (link) {
           rows.push([
             link.label,
             link.url,
-            Number(stats.clicks[link.id]) || 0,
-            stats.last[link.id] ? formatDateTime(stats.last[link.id]) : ''
+            view.counts[link.id] || 0,
+            view.last[link.id] ? formatDateTime(view.last[link.id]) : '',
+            sourceLabel
           ]);
         });
         var csv = '\uFEFF' + rows.map(function (r) {
@@ -3128,6 +3495,15 @@
       }
 
       statEls.resetBtn.addEventListener('click', openResetModal);
+      statEls.refreshBtn.addEventListener('click', function () {
+        if (!cloud.enabled) {
+          showToast('Google Sheets sync is not configured yet. Counts stay in this browser.', true);
+          return;
+        }
+        refreshCloudSummary(true);
+        flushQueue();
+        showToast('Refreshing shared statistics from Google Sheets…');
+      });
       document.getElementById('resetModalCancel').addEventListener('click', closeResetModal);
       document.getElementById('resetModalCancelTop').addEventListener('click', closeResetModal);
       resetModal.addEventListener('click', function (ev) {
@@ -3147,8 +3523,9 @@
           return;
         }
         writeStats(blankStats());
+        writeQueue([]);
         closeResetModal();
-        showToast('Local statistics have been reset.');
+        showToast('Local counter cleared. Shared Google Sheets data was not changed.');
       });
 
       // -----------------------------------------------------------------------
@@ -3975,6 +4352,7 @@
           views.guideline.hidden = false;
           document.title = 'Guideline · ' + SITE_TITLE;
         } else if (key === 'statistik') {
+          refreshCloudSummary(false);
           renderStats(readStats());
           views.statistik.hidden = false;
           document.title = 'Click Statistics · ' + SITE_TITLE;
@@ -4121,7 +4499,42 @@
       })();
 
       // Start the application
+      visitorId();
       renderStats(readStats());
+      if (cloud.enabled) {
+        flushQueue();
+        refreshCloudSummary(true);
+      }
+      window.addEventListener('online', function () {
+        flushQueue();
+        refreshCloudSummary(true);
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && cloud.enabled) {
+          flushQueue();
+          if (activeTabKey === 'statistik') refreshCloudSummary(false);
+        }
+      });
+      // Last chance to send clicks that are still waiting when the page closes.
+      window.addEventListener('pagehide', function () {
+        if (!cloud.enabled || !navigator.sendBeacon) return;
+        var pending = readQueue().filter(function (item) {
+          return !inflightUids[item.uid];
+        });
+        if (!pending.length) return;
+        var batch = pending.slice(0, 25);
+        try {
+          var blob = new Blob(
+            [JSON.stringify({ action: 'click', events: batch })],
+            { type: 'text/plain;charset=UTF-8' }
+          );
+          if (navigator.sendBeacon(CLOUD_ENDPOINT, blob)) {
+            var sent = {};
+            batch.forEach(function (item) { sent[item.uid] = true; });
+            writeQueue(readQueue().filter(function (item) { return !sent[item.uid]; }));
+          }
+        } catch (err) {}
+      });
       var initialHash = window.location.hash.replace(/^#/, '') || 'pautan';
       switchTab(initialHash, true);
     })();
