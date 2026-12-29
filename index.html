@@ -3929,28 +3929,6 @@
       </div>
     </section>
 
-    <!-- BOTTOM NAVIGATION BAR (matches the UI/UX Back & Continue bar in index.html) -->
-    <div class="mt-8 flex justify-between items-center gap-4 bg-white p-4 md:px-6 rounded-2xl border border-blue-200/80 shadow-md no-print">
-      <div class="text-xs md:text-sm font-extrabold text-[#0d1e42]" id="bottomStepLabel">
-        Tab 1 / 13 • Reference Links
-      </div>
-      <div class="flex items-center gap-3 flex-wrap justify-end">
-        <button type="button" id="btnPrevTab"
-                class="bg-white border border-slate-300 text-slate-700 px-5 py-2.5 rounded-xl hover:bg-slate-50 font-semibold text-xs md:text-sm transition-colors cursor-pointer">
-          ‹ Previous
-        </button>
-        <button type="button" id="btnHomeTab" data-goto-tab="pautan"
-                class="border border-blue-300 bg-blue-50 text-[#142d63] px-4 py-2.5 rounded-xl hover:bg-blue-100 font-bold text-xs md:text-sm transition-colors cursor-pointer">
-          Link List
-        </button>
-        <button type="button" id="btnNextTab"
-                class="bg-gradient-to-r from-[#0d1e42] to-[#2563eb] text-white px-6 py-2.5 rounded-xl hover:opacity-95 font-semibold text-xs md:text-sm flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
-          <span>Next</span>
-          <span class="text-base leading-none">›</span>
-        </button>
-      </div>
-    </div>
-
   </main>
 
   </div><!-- /.page-shell -->
@@ -6115,8 +6093,6 @@
           stepObj.title + ' • Tab ' + stepObj.num + ' of ' + TAB_STEPS.length;
         var sideStepEl = document.getElementById('sideNavStep');
         if (sideStepEl) sideStepEl.textContent = 'Tab ' + stepObj.num + ' / ' + TAB_STEPS.length;
-        document.getElementById('bottomStepLabel').textContent =
-          'Tab ' + stepObj.num + ' / ' + TAB_STEPS.length + ' • ' + stepObj.title;
 
         // Update button styles on the top tab bar (like index.html)
         Array.prototype.forEach.call(document.querySelectorAll('[data-tab-btn]'), function (btn) {
@@ -6137,15 +6113,6 @@
             numSpan.textContent = btnStep.num;
           }
         });
-
-        // Update the Previous / Next buttons at the bottom
-        var prevBtn = document.getElementById('btnPrevTab');
-        var nextBtn = document.getElementById('btnNextTab');
-        var homeBtn = document.getElementById('btnHomeTab');
-
-        prevBtn.hidden = currentIndex === 0;
-        homeBtn.hidden = currentIndex === 0;
-        nextBtn.hidden = currentIndex === TAB_STEPS.length - 1;
       }
 
       // When the embedded Google Form finishes loading, its sign-in dialog / first field can
@@ -6347,17 +6314,6 @@
         ev.preventDefault();
         var dest = trigger.getAttribute('data-goto-tab');
         switchTab(dest, false);
-      });
-
-      // 4. Previous & Next Buttons at the Bottom
-      document.getElementById('btnPrevTab').addEventListener('click', function () {
-        var idx = TAB_STEPS.findIndex(function (s) { return s.key === activeTabKey; });
-        if (idx > 0) switchTab(TAB_STEPS[idx - 1].key, false);
-      });
-
-      document.getElementById('btnNextTab').addEventListener('click', function () {
-        var idx = TAB_STEPS.findIndex(function (s) { return s.key === activeTabKey; });
-        if (idx >= 0 && idx < TAB_STEPS.length - 1) switchTab(TAB_STEPS[idx + 1].key, false);
       });
 
       // 5. Keyboard Shortcuts '/' or Ctrl+K for Search
